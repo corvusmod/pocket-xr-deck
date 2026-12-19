@@ -149,6 +149,16 @@ wheaney/XRLinuxDriver installed and running, its OpenTrack UDP output gives the 
   stuck. Now the push past the edge is 1.5° (about 38 px) and it decays as the pointer comes back instead of
   resetting (`spaceview.frame`, `LEAVE_PUSH_DEG`), and the capture logs `pointer: on the glasses' display (space
   pointer)` / `pointer: back on the Deck's screen` each time it switches (`tests/test_space_pointer.py`).
+- **The glasses' output mode after a replug:** a Luma Ultra unplugged and plugged again comes back in X's
+  preferred 1920x1080@60 (NVIDIA `nvidia-auto-select`, Xorg log) and its lenses stay black although the app is
+  drawing on that output (the framebuffer has the Space; health 144 fps; xdriver pose back 13 s later). Setting
+  the output to 1920x1200@120 with `xrandr` shows it again. Now `glassesmode.py` runs `xrandr --query`, finds the
+  output at the glasses' geometry and, on a VITURE Luma Ultra (`luma` in the name or 35ca:1104) on the X11
+  backend, sets it to 1920x1200 at the highest rate offered (120) when it isn't already there; `app.py` does
+  this when it opens the view (start and after a replug) and restarts SDL's video subsystem to read the new
+  display bounds, since SDL caches them until then (checked live: displays() stayed at 1080 after xrandr until
+  SDL video restarted). `tests/test_glassesmode.py`; tried the xrandr step live (1080@60 -> 1200@120), the app
+  path with the glasses is next.
 
 Observed on a Linux Mint 22.3 desktop (Cinnamon, X11) with a VITURE Luma Ultra and XR Linux Driver 2.11.9: 1000
 packets a second, 52 bytes each, and the Space drawn with the pose (health log: `pose 1000/s, place +0.00, +0.00,
