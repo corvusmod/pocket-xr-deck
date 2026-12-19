@@ -159,6 +159,10 @@ wheaney/XRLinuxDriver installed and running, its OpenTrack UDP output gives the 
   display bounds, since SDL caches them until then (checked live: displays() stayed at 1080 after xrandr until
   SDL video restarted). `tests/test_glassesmode.py`; tried the xrandr step live (1080@60 -> 1200@120), the app
   path with the glasses is next.
+- **A white Control Center or launcher after a replug:** the card's painted spec stayed in `card_specs` across the
+  view being closed and opened again (its key had not changed), holding the GL texture name of the old context, so
+  the first card opened after replug was drawn white while its items still answered clicks. `forget_textures()`
+  now clears `card_specs` and the closing cards too (`tests/test_view_textures.py`).
 
 Observed on a Linux Mint 22.3 desktop (Cinnamon, X11) with a VITURE Luma Ultra and XR Linux Driver 2.11.9: 1000
 packets a second, 52 bytes each, and the Space drawn with the pose (health log: `pose 1000/s, place +0.00, +0.00,
