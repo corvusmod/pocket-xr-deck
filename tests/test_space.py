@@ -48,7 +48,7 @@ def test_zones():
     assert S.zone(p, 0.5, 0.5) == (S.BODY, None)
     btns, v0, v1 = S.buttons(p)
     names = [b[0] for b in btns]
-    assert names == ["back", "move", "close", "reset"]
+    assert [b[0] for b in btns] == ["launcher", "cc", "back", "move", "close", "reset"]
     mid_v = (v0 + v1) / 2
     assert S.zone(p, 0.5, mid_v) == (S.BUTTON, "move")
     assert S.zone(p, 0.999, 0.999)[0] == S.HANDLE

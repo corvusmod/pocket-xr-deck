@@ -292,7 +292,11 @@ def buttons(p, app=True):
     row_v0 = row_v1 - hb / p.hdeg
     du = hb / p.wdeg
     step = du + BUTTON_SPACING * du
-    out = [("back", 0.0, du)] if app else [("launcher", 0.0, du), ("cc", step, step + du)]
+    if app:
+        # Launcher and Control Center on the left end of every window's row, then that window's Back
+        out = [("launcher", 0.0, du), ("cc", step, step + du), ("back", 2 * step, 2 * step + du)]
+    else:
+        out = [("launcher", 0.0, du), ("cc", step, step + du)]
     pill = max(0.3 * p.wdeg, 3 * hb) / p.wdeg
     out.append(("move", 0.5 - pill / 2, 0.5 + pill / 2))
     x = 1.0

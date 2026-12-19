@@ -137,12 +137,18 @@ wheaney/XRLinuxDriver installed and running, its OpenTrack UDP output gives the 
   a click there reaches Pocket XR, so the launcher, Control Center and window buttons work. Over the Deck's screen
   the pointer is the desktop's own, as before. SteamOS is unchanged (`app.py`, `xcapture.py`).
 - **The Launcher and Control Center from the glasses:** before, they could only be opened from the panel, the
-  Deck's back buttons (L5 / R5) or keys mapped in `settings.json`; nothing in the Space opened them. Now the Deck
-  screen's control row (capsules above it: Move, Reset, Close) has two more buttons on its free left end: the app
-  grid opens the Launcher and the sliders the Control Center (`space.buttons(app=False)`, `spaceview._controls`
-  and `_click`, icons in `ui.icon`). They stay clickable with the screens locked (`space.zone` only blocks Move and
-  Reset). Checked with the capsule drawn both plain and hovered and with `tests/test_space.py`, not yet with the
-  glasses.
+  Deck's back buttons (L5 / R5) or keys mapped in `settings.json`; nothing in the Space opened them. Now every
+  window's control row (capsules above it: Move, Reset, Close) has two more buttons on its free left end, before
+  Back on app windows: the app grid opens the Launcher and the sliders the Control Center (`space.buttons`,
+  `spaceview._controls` and `_click`, icons in `ui.icon`). They stay clickable with the screens locked (`space.zone`
+  only blocks Move and Reset). Checked with the capsule drawn plain and hovered and with `tests/test_space.py`,
+  not yet with the glasses.
+- **Back to the desktop pointer from the Space:** with the pointer on the glasses' display in "Deck screen", the
+  space pointer holds the real pointer warped to the view's chrome spot; leaving took pushing the reticle 8° past
+  the left edge (28° limit + 8° = 900 px of mouse at speed 5) and any right move reset the count, so it felt
+  stuck. Now the push past the edge is 1.5° (about 38 px) and it decays as the pointer comes back instead of
+  resetting (`spaceview.frame`, `LEAVE_PUSH_DEG`), and the capture logs `pointer: on the glasses' display (space
+  pointer)` / `pointer: back on the Deck's screen` each time it switches (`tests/test_space_pointer.py`).
 
 Observed on a Linux Mint 22.3 desktop (Cinnamon, X11) with a VITURE Luma Ultra and XR Linux Driver 2.11.9: 1000
 packets a second, 52 bytes each, and the Space drawn with the pose (health log: `pose 1000/s, place +0.00, +0.00,

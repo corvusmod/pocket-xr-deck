@@ -123,9 +123,11 @@ The control panel:
   beside them. The app windows live on the glasses' own output, so without it the Deck's screen itself, with this
   control panel on it, isn't in the glasses. Not yet tried on a Deck.
 - **Adjust**: Recentre, Smaller and Bigger, Nearer and Further.
-- **From the glasses**: the Deck screen's control row above it (Move, Reset, Close) now carries two more buttons on
-  its left: the app grid opens the **Launcher** and the sliders open the **Control Center**, beside the back
-  buttons and the panel. They work with the screens locked too.
+- **From the glasses**: every window's control row above it (Move, Reset, Close) now carries two more buttons on
+  its left, beside Back on app windows: the app grid opens the **Launcher** and the sliders the **Control Center**.
+  They work with the screens locked too. In "Deck screen" on an X11 desktop, moving the pointer onto the glasses'
+  display points at the Space; push the reticle a little past the left edge of the view to get the desktop pointer
+  back.
 - **Screen gap**, in Steady 6DoF: the space between screens, 0 to 120 pixels in steps of 10 (40 to start).
 - **Readability**: off to start. On, it shows the Deck screen alone, 30 degrees wide and in front of you, so each
   of the Deck's 1280 pixels across lands on about one pixel of 1080p glasses and text is sharp. The Deck keeps its

@@ -67,7 +67,7 @@ LAUNCHER_D, LAUNCHER_W, LAUNCHER_H, LAUNCHER_DROP = 1.15, 1.007, 0.66, 1.0
 CC_D, CC_WDEG = 1.8, 38.0
 CC_OPEN_S = 0.22
 COLS, ROWS = 5, 3
-LEAVE_PUSH_DEG = 8.0
+LEAVE_PUSH_DEG = 1.5  # pushing this far past the left edge of the view goes back to the Deck's screen
 WHEEL_HOLD_S = 0.8  # a pause this long in scrolling lets go of the window being pushed or pulled
 # "Cursor follows head" off: the cursor stays in the room; once out of view, a 3 degree net swipe brings it back
 # to the edge of the view, 1.5 degrees in (Pocket XR SpatialPointer).
@@ -249,13 +249,17 @@ class SpaceView:
                 self.room_motion = (self.room_motion[0] - dx * k, self.room_motion[1] - dy * k)
             else:
                 want = self.cursor[0] - dx * k
-                if want > CURSOR_LIMIT[0] and not self.drag and not self.resize:
-                    self.push_left += want - CURSOR_LIMIT[0]
-                    if self.push_left > LEAVE_PUSH_DEG:
+                over = want - CURSOR_LIMIT[0]
+                if over > 0 and not self.drag and not self.resize:
+                    self.push_left += over
+                    if self.push_left >= LEAVE_PUSH_DEG:
                         self.push_left = 0.0
+                        self.log("space: pointer pushed past the left edge, back to the Deck's screen")
                         self.app.capture.leave_space()
-                elif dx > 0:
-                    self.push_left = 0.0  # a move to the right starts the push again; a still frame does not
+                elif over < 0:
+                    # moving back to the right (or away from the edge) takes back the push: no hard reset, so a
+                    # small jitter past the edge doesn't lose it
+                    self.push_left = max(0.0, self.push_left + over)
                 self.cursor[0] = S.clamp(want, -CURSOR_LIMIT[0], CURSOR_LIMIT[0])
                 self.cursor[1] = S.clamp(self.cursor[1] - dy * k, -CURSOR_LIMIT[1], CURSOR_LIMIT[1])
         if self.app.settings.get("cursor_follows_head", True):
@@ -416,9 +420,9 @@ class SpaceView:
                 self.app.capture.close_window(key)
             elif name == "back" and key != "deck":
                 self.app.capture.key_to(key, "alt+Left")
-            elif name == "launcher" and key == "deck":
+            elif name == "launcher":
                 self.toggle_launcher()
-            elif name == "cc" and key == "deck":
+            elif name == "cc":
                 self.toggle_cc(now)
             elif name == "reset" and not locked:
                 q = pose.copy()
@@ -1140,10 +1144,12 @@ class SpaceView:
         y = (0.5 - (v0 + v1) / 2) * H
         hname = self.hover[3] if self.hover and self.hover[0] == "window" and self.hover[1] == key else None
         groups = []
-        if "back" in by:
+        if "launcher" in by:
+            # Launcher and Control Center on the free left end of every window's row (then Back, on app windows)
+            left = ["launcher", "cc"] + (["back"] if "back" in by else [])
+            groups.append((left, (by["launcher"][0], by[left[-1]][1])))
+        elif "back" in by:
             groups.append((["back"], by["back"]))
-        if "launcher" in by:  # the Deck screen's row: Launcher and Control Center on its free left end
-            groups.append((["launcher", "cc"], (by["launcher"][0], by["cc"][1])))
         if not locked:
             groups.append((["move"], by["move"]))
         groups.append((["reset", "close"] if not locked else ["close"],
