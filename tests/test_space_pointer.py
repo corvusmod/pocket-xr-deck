@@ -7,9 +7,10 @@ from pocketxr import spaceview as SV  # noqa: E402
 
 
 class Cap:
-    def __init__(self):
+    def __init__(self, space_pointer=True):
         self.dx = 0.0
         self.left = 0
+        self.space_pointer = space_pointer
 
     def take_motion(self):
         d, self.dx = (self.dx, 0.0), 0.0
@@ -20,17 +21,17 @@ class Cap:
 
 
 class App:
-    def __init__(self, space_path):
+    def __init__(self, space_path, follows=True, space_pointer=True):
         self.log = lambda *a: None
         self.space_path = space_path
-        self.settings = {"cursor_speed": 5, "cursor_follows_head": True}
-        self.capture = Cap()
+        self.settings = {"cursor_speed": 5, "cursor_follows_head": follows}
+        self.capture = Cap(space_pointer)
         self.head = None
         self.glasses = None
 
 
-def make(tmp_path):
-    app = App(str(tmp_path / "space.json"))
+def make(tmp_path, follows=True, space_pointer=True):
+    app = App(str(tmp_path / "space.json"), follows, space_pointer)
     return app, SV.SpaceView(app)
 
 
@@ -77,3 +78,28 @@ def test_a_small_right_nudge_takes_back_part_of_the_push(tmp_path):
         if app.capture.left:
             break
     assert app.capture.left == 1
+
+
+def test_room_cursor_left_push_leaves_when_the_space_pointer_holds_the_mouse(tmp_path):
+    """'Cursor follows head' off ('Cursor sigue la cabeza' apagado, seen in the user's settings): the cursor is
+    fixed in the room and pushing it past the left edge used to only bring it back in, so the desktop pointer
+    never came back. With the space pointer on, the same push now leaves for the Deck's screen."""
+    app, sv = make(tmp_path, follows=False)
+    t = 100.0
+    i = -1
+    for i in range(40):
+        frame(sv, app, t, -30.0)
+        t += 1 / 144
+        if app.capture.left:
+            break
+    assert app.capture.left == 1 and 0 <= i <= 29, (i, sv.cursor_world, sv.push_left)
+
+
+def test_room_cursor_without_space_pointer_is_brought_back_not_left(tmp_path):
+    app, sv = make(tmp_path, follows=False, space_pointer=False)
+    t = 100.0
+    for _ in range(60):
+        frame(sv, app, t, -30.0)
+        t += 1 / 144
+    assert app.capture.left == 0
+    assert abs(sv.cursor_world[0]) <= SV.CURSOR_LIMIT[0] + 2.0, sv.cursor_world

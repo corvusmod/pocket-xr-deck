@@ -288,15 +288,34 @@ class SpaceView:
         oy = S.wrap(self.cursor_world[0] - head_yaw)
         op = self.cursor_world[1] - head_pitch
         out = abs(oy) > CURSOR_LIMIT[0] or abs(op) > CURSOR_LIMIT[1]
+        space = bool(getattr(self.app.capture, "space_pointer", False))
         if out:
-            self.bring_back += math.hypot(dyaw, dpitch)
-            if self.bring_back >= BRING_BACK_DEG:
-                self.bring_back = 0.0
-                oy = S.clamp(oy, -CURSOR_LIMIT[0] + BRING_BACK_IN_DEG, CURSOR_LIMIT[0] - BRING_BACK_IN_DEG)
-                op = S.clamp(op, -CURSOR_LIMIT[1] + BRING_BACK_IN_DEG, CURSOR_LIMIT[1] - BRING_BACK_IN_DEG)
-                self.cursor_world = [S.wrap(head_yaw + oy), head_pitch + op]
+            if oy > CURSOR_LIMIT[0] and space and not self.drag and not self.resize:
+                # Pushing past the left edge while the space pointer holds the real pointer (X11 desktop or app
+                # windows on the glasses) leaves for the Deck's screen, as with "Cursor follows head"; rightward
+                # motion takes the push back. Elsewhere (no pointer behind the cursor) it is brought back in.
+                if dyaw > 0:
+                    self.push_left += dyaw
+                else:
+                    self.push_left = max(0.0, self.push_left + dyaw)
+                if self.push_left >= LEAVE_PUSH_DEG:
+                    self.push_left = self.bring_back = 0.0
+                    self.log("space: pointer pushed past the left edge, back to the Deck's screen")
+                    self.cursor_world = [S.wrap(head_yaw + CURSOR_LIMIT[0] - BRING_BACK_IN_DEG),
+                                         head_pitch + S.clamp(op, -CURSOR_LIMIT[1] + BRING_BACK_IN_DEG,
+                                                              CURSOR_LIMIT[1] - BRING_BACK_IN_DEG)]
+                    self.app.capture.leave_space()
+            else:
+                self.push_left = 0.0
+                self.bring_back += math.hypot(dyaw, dpitch)
+                if self.bring_back >= BRING_BACK_DEG:
+                    self.bring_back = 0.0
+                    oy = S.clamp(oy, -CURSOR_LIMIT[0] + BRING_BACK_IN_DEG, CURSOR_LIMIT[0] - BRING_BACK_IN_DEG)
+                    op = S.clamp(op, -CURSOR_LIMIT[1] + BRING_BACK_IN_DEG, CURSOR_LIMIT[1] - BRING_BACK_IN_DEG)
+                    self.cursor_world = [S.wrap(head_yaw + oy), head_pitch + op]
         else:
             self.bring_back = 0.0
+            self.push_left = 0.0
             self.cursor_world[0] = S.wrap(self.cursor_world[0] + dyaw)
             self.cursor_world[1] = S.clamp(self.cursor_world[1] + dpitch, -89.0, 89.0)
         # keep the head-relative offset current, for switching back
